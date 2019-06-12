@@ -1,9 +1,9 @@
 <?php
 /*
-Plugin Name: Easy SVG
+Plugin Name: Easy SVG Support 
 Plugin URI: https://wordpress.org/plugins/easy-svg/
 Description: Add SVG Support for WordPress
-Version:     1.0
+Version:     1.1
 Author:      Benjamin Zekavica
 Author URI:  http://www.benjamin-zekavica.de
 Text Domain: easy-svg
@@ -42,6 +42,8 @@ function esw_filetype($checked, $file, $filename, $mimes){
 	 $type = $esw_filetype['type'];
 	 $proper_filename = $filename;
 
+/* Upload checking filename */ 	 
+
  if($type && 0 === strpos($type, 'image/') && $ext !== 'svg'){
  	$ext = $type = false;
  }
@@ -50,3 +52,50 @@ function esw_filetype($checked, $file, $filename, $mimes){
  return $checked;
 }
 add_filter('wp_check_filetype_and_ext', 'esw_filetype', 10, 4);
+
+
+/* Add Alert if user actived the plugin */ 
+
+
+/* Register activation hook. */
+register_activation_hook( __FILE__, 'esw_admin_notice_example_activation_hook' );
+ 
+/**
+ * Runs only when the plugin is activated.
+ * @since 0.1.0
+ */
+function esw_admin_notice_example_activation_hook() {
+ 
+    /* Create transient data */
+    set_transient( 'esw-admin-notice-example', true, 5 );
+}
+ 
+ 
+/* Add admin notice */
+add_action( 'admin_notices', 'esw_admin_notice_example_notice' );
+ 
+ 
+/**
+ * Admin Notice on Activation.
+ * @since 0.1.0
+ */
+function esw_admin_notice_example_notice(){
+ 
+    /* Check transient, if available display notice */
+    if( get_transient( 'esw-admin-notice-example' ) ){
+        ?>
+        <div class="updated notice is-dismissible">
+            <p>
+			  <strong>
+			    Thank you for using this plugin!
+			  </strong>
+			<br>Go now to the Media Libary and upload your SVG Files.
+			<br><br>Kind Regards<br>
+			    <strong>Benjamin Zekavica</strong></p>
+        </div>
+        <?php
+        /* Delete transient, only display this notice once. */
+        delete_transient( 'esw-admin-notice-example' );
+    }
+}
+
