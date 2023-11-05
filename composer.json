@@ -1,14 +1,17 @@
 {
-    "name": "unleash-wp/easy-svg",
+    "name": "benjaminzekavica/easy-svg",
     "description": "Easy SVG for WordPress",
-    "license": "GPL-3.0-or-later",
+    "autoload": {
+        "psr-4": {
+            "Benjaminzekavica\\EasySvg\\": "easy-svg.php"
+        }
+    },
     "authors": [
         {
-            "name": "UnleashWP",
-            "homepage": "https://www.unleash-wp.com"
+            "name": "Benjamin Zekavica"
         }
     ],
     "require": {
-        "enshrined/svg-sanitize": "^1.0"
+        "enshrined/svg-sanitize": "^0.16.0"
     }
 }
