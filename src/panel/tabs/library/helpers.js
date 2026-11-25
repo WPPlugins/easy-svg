@@ -46,7 +46,10 @@ const blockCanDraw = (markup) => {
 
 // The three ways to place an icon, each copied as it is written. The block is
 // core's Icon block, which exists only where WordPress has the icon registry.
-export const callForms = (ic, iconBlock) => [
+// A provider's ref goes into PHP, a shortcode and a block comment unescaped; one that could break out of them gets no copy form.
+const SAFE_REF = /^[A-Za-z0-9_.:\/-]+$/
+
+export const callForms = (ic, iconBlock) => (SAFE_REF.test(refOf(ic)) ? [
   { id: 'php', label: __('PHP', 'easy-svg'), text: iconCall(ic.ref || ic.slug) },
   { id: 'shortcode', label: __('Shortcode', 'easy-svg'), text: `[easy_svg_icon name="${refOf(ic)}"]` },
   ...(iconBlock
@@ -61,7 +64,7 @@ export const callForms = (ic, iconBlock) => [
             },
       ]
     : []),
-]
+] : [])
 
 export const nameOf = (ic) => ic.label || ic.slug
 
@@ -145,7 +148,10 @@ export const FRAME_ROOT = { get current() { return PANEL_ROOT.current?.querySele
 const TOUCH_HOLD_MS = 250
 
 // How long a toast stays when nobody is on it.
-export const TOAST_MS = 10000
+export const TOAST_MS = 3000
+
+// While the pointer or the focus stays on it, how often it asks again.
+export const TOAST_RECHECK_MS = 1000
 
 const TOUCH_WOBBLE = 8
 

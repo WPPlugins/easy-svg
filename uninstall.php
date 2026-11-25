@@ -53,11 +53,13 @@ function easy_svg_uninstall_site() {
     delete_option( 'easy_svg_icons_stroked' );
     delete_option( 'easy_svg_icon_files_guarded' );
     delete_option( 'easy_svg_blocked_swept' );
+    delete_option( 'easy_svg_kept_css_retired' );
 
     // The drawings handed to core as files; nothing else lives in these folders.
     $uploads = wp_upload_dir( null, false );
     if ( empty( $uploads['error'] ) && ! empty( $uploads['basedir'] ) ) {
         easy_svg_uninstall_files( rtrim( (string) $uploads['basedir'], '/\\' ) . '/easy-svg-icon-files' );
+        easy_svg_uninstall_files( rtrim( (string) $uploads['basedir'], '/\\' ) . '/easy-svg-kept-icons' );
     }
     if ( function_exists( 'get_temp_dir' ) && function_exists( 'wp_hash' ) ) {
         easy_svg_uninstall_files( get_temp_dir() . 'easy-svg-icon-files-' . substr( wp_hash( 'easy-svg-icon-files|' . get_current_blog_id() ), 0, 12 ) );

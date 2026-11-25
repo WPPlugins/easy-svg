@@ -181,6 +181,7 @@ export function editActions({
     // A collection's icon is called by its full address; a library icon by
     // its slug, which is what the free collection answers to.
     const chosen = callForms(ic, ctx.iconBlock).find((f) => f.id === form && !f.disabled) || callForms(ic, false)[0]
+    if (!chosen) return
     const text = chosen.text
     clear()
     if (await copyText(text)) {

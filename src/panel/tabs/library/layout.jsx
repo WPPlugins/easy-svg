@@ -46,7 +46,7 @@ export function libraryLayoutView({
   openMove, openTrash, orderSaid, pageItems, pager, pasteDialog, pasteLabel, picked, pickedTiles, progress,
   query, railDrawer, railInline, remember, removeIcon, renameSetDialog, reorderSets, reportBox, ruleRenameDialog,
   searching, selecting, sensors, setActiveDrag, setDragging, setDropOver, setErr, setLanded, setMoved,
-  setPasting, setQuery, setStatus, setToastHeld, setUploadOpen, shown, sidebar, snapTiles, sortIds, sortedById,
+  setPasting, setQuery, setStatus, setUploadOpen, shown, sidebar, snapTiles, sortIds, sortedById,
   status, stickyRef, switchIcons, targets, templatesDialog, tiles, toastTrash, toastUndo, togglePicked,
   toolDrawer, toolbar, trashBody, trashHead, trashOpen, undoMove, uploadOpen, view, working,
 }) {
@@ -79,10 +79,7 @@ export function libraryLayoutView({
       {moved || status || err ? (
         <LiftedToast
           data-toast
-          onPointerEnter={() => setToastHeld(true)}
-          onPointerLeave={() => setToastHeld(false)}
-          onFocus={() => setToastHeld(true)}
-          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setToastHeld(false)}
+          data-library-toast
           {...(moved && !err && !moved.failed ? { 'data-move-result': '' } : {})}
           // Something went to the trash: said as a warning, not as a success.
           status={err || moved?.failed ? 'error' : moved?.openTrash ? 'warning' : 'success'}

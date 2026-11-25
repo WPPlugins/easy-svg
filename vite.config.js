@@ -60,6 +60,47 @@ function fromUiKit() {
   }
 }
 
+// The minifier may name a bundled function `__`, `_x`, `_n` or `_nx`, and translate.wordpress.org then lists its calls
+// (`_x("width")` from Chakra) as strings to translate. Renamed after minifying; wp.i18n calls are `o.__(...)` and stay.
+const I18N_NAMES = new Set(['__', '_x', '_n', '_nx', '_e', 'esc_html__', 'esc_attr__'])
+function noI18nLookalikes() {
+  return {
+    name: 'no-i18n-lookalikes',
+    generateBundle(_, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue
+        const ast = this.parse(chunk.code)
+        const hits = []
+        const walk = (node, parent, key) => {
+          if (!node || typeof node.type !== 'string') return
+          const isPropertyName = (parent?.type === 'MemberExpression' && key === 'property' && !parent.computed)
+            || (parent?.type === 'Property' && key === 'key' && !parent.computed && !parent.shorthand)
+            || (parent?.type === 'MethodDefinition' && key === 'key' && !parent.computed)
+          if (node.type === 'Identifier' && I18N_NAMES.has(node.name) && !isPropertyName) {
+            if (parent?.type === 'Property' && parent.shorthand) {
+              throw new Error(`no-i18n-lookalikes: shorthand property ${node.name} in ${chunk.fileName}`)
+            }
+            hits.push(node)
+          }
+          for (const [k, v] of Object.entries(node)) {
+            if (Array.isArray(v)) v.forEach((c) => walk(c, node, k))
+            else if (v && typeof v.type === 'string') walk(v, node, k)
+          }
+        }
+        walk(ast, null, null)
+        if (!hits.length) continue
+        let code = chunk.code
+        for (const n of hits.sort((a, b) => b.start - a.start)) {
+          const fresh = `${n.name}$esvg`
+          if (chunk.code.includes(fresh)) throw new Error(`no-i18n-lookalikes: ${fresh} already in ${chunk.fileName}`)
+          code = code.slice(0, n.start) + fresh + code.slice(n.end)
+        }
+        chunk.code = code
+      }
+    },
+  }
+}
+
   // Three IIFE bundles; React, ReactDOM, the JSX runtime and wp.i18n come from WordPress, so the bundles reference the globals.
   // `--mode ui` builds the kit, `--mode hint` the small hint for the Plugins screen, the default mode the Icons panel.
   export default defineConfig(({ mode }) => {
@@ -68,7 +109,7 @@ function fromUiKit() {
     const entry = kit ? 'src/kit/main.js' : hint ? 'src/hint/main.jsx' : 'src/panel/main.jsx'
     const name = kit ? 'ui' : hint ? 'hint' : 'panel'
     return {
-    plugins: [react(), ...(kit || hint ? [] : [fromUiKit()]), swapIn('build')],
+    plugins: [react(), ...(kit || hint ? [] : [fromUiKit()]), noI18nLookalikes(), swapIn('build')],
     // Chakra's theme modules by file, which its package exports do not list; only the hint reads them.
     resolve: { alias: { 'chakra-theme': resolve(here, 'node_modules/@chakra-ui/react/dist/esm/theme') } },
     // The fonts come along with the panel build; the hint uses those.

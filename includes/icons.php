@@ -427,6 +427,13 @@ function easy_svg_root_has_fill( $markup ) {
     return false;
 }
 
+// A size that does nothing said nothing; with WP_DEBUG on, core's notice now says why.
+function easy_svg_icon_size_ignored( $message ) {
+    if ( function_exists( '_doing_it_wrong' ) ) {
+        _doing_it_wrong( 'easy_svg_icon', esc_html( $message ), '5.0.1' );
+    }
+}
+
 // Null for no size, '' for the stylesheet default, or a length for this one icon.
 /** @return string|null */
 function easy_svg_icon_size( $markup, $args ) {
@@ -440,6 +447,10 @@ function easy_svg_icon_size( $markup, $args ) {
     }
     // An unknown unit falls back to the default rather than to no size, where a viewBox-only icon fills its box.
     if ( null !== $asked && 1 !== preg_match( '/^\d+(\.\d+)?(px|em|rem|%)$/', $asked ) ) {
+        easy_svg_icon_size_ignored(
+            /* translators: %s: the size that was asked for, e.g. 24pt. */
+            sprintf( __( 'Size "%s" is not a length in px, em, rem or %%, so the default size is used.', 'easy-svg' ), $asked )
+        );
         $asked = null;
     }
     $attrs = easy_svg_root_attributes( $markup );
@@ -448,6 +459,12 @@ function easy_svg_icon_size( $markup, $args ) {
     }
     foreach ( $attrs as $attr ) {
         if ( 'width' === $attr['name'] || 'height' === $attr['name'] ) {
+            if ( null !== $asked ) {
+                easy_svg_icon_size_ignored(
+                    /* translators: %s: the size that was asked for, e.g. 24px. */
+                    sprintf( __( 'Size "%s" is ignored: this icon sets its own width and height. Remove them from the SVG to size it here.', 'easy-svg' ), $asked )
+                );
+            }
             return null;
         }
     }
@@ -636,6 +653,12 @@ const EASY_SVG_ICON_PAINT_PROPERTIES = array(
     'dominant-baseline',
 );
 
+// A url() that is not a fragment fetches from another host the moment the icon renders.
+function easy_svg_points_away( $value ) {
+    return (bool) preg_match_all( '/url\s*\(\s*([\'"]?)\s*([^\'")\s]*)/i', (string) $value, $urls )
+        && array() !== array_filter( $urls[2], static fn( $u ) => 0 !== strpos( $u, '#' ) );
+}
+
 function easy_svg_icon_paint_style( $style ) {
     $kept = array();
     foreach ( explode( ';', (string) $style ) as $declaration ) {
@@ -651,7 +674,7 @@ function easy_svg_icon_paint_style( $style ) {
         if ( preg_match( '/[\\\\<>{}@]|expression\s*\(|javascript:/i', $value ) ) {
             continue;
         }
-        if ( preg_match_all( '/url\s*\(\s*([\'"]?)\s*([^\'")\s]*)/i', $value, $urls ) && array() !== array_filter( $urls[2], static fn( $u ) => 0 !== strpos( $u, '#' ) ) ) {
+        if ( easy_svg_points_away( $value ) ) {
             continue;
         }
         $kept[] = $property . ':' . $value;
@@ -783,6 +806,11 @@ function easy_svg_harden_icon_markup( $markup ) {
                 continue;
             }
             if ( 'href' === $name && 0 !== strpos( ltrim( (string) $attribute->nodeValue ), '#' ) ) {
+                $drop[] = $attribute;
+                continue;
+            }
+            // fill, mask, filter and marker take url() too, also spelled with a CSS escape such as \75 rl(.
+            if ( 'style' !== $name && ( easy_svg_points_away( (string) $attribute->nodeValue ) || ( str_contains( (string) $attribute->nodeValue, '\\' ) && str_contains( (string) $attribute->nodeValue, '(' ) ) ) ) {
                 $drop[] = $attribute;
                 continue;
             }
@@ -1231,14 +1259,93 @@ function easy_svg_kept_icon_css( $kept ) {
         . $rules;
 }
 
+const EASY_SVG_KEPT_CSS_FOLDER = 'easy-svg-kept-icons';
+
+// Raise when easy_svg_kept_icon_css() writes different rules, so every site builds its file anew.
+const EASY_SVG_KEPT_CSS_FORMAT = 1;
+
+// Seconds a replaced file stays for pages a full-page cache built with it, counted from its replacement.
+const EASY_SVG_KEPT_CSS_KEEP = 604800;
+
+// Replaced kept files and when, so the grace runs from the replacement and not from the file's age.
+const EASY_SVG_KEPT_CSS_RETIRED_OPTION = 'easy_svg_kept_css_retired';
+
+// This plugin's build, so a fix to the hardener reaches every kept file at the next update.
+function easy_svg_kept_css_build() {
+    static $build = null;
+    $build = $build ?? (string) filemtime( __FILE__ );
+    return $build;
+}
+
+// Files this one replaced get a date; files past their grace go.
+function easy_svg_retire_kept_files( $folder, $current ) {
+    $retired = (array) get_option( EASY_SVG_KEPT_CSS_RETIRED_OPTION, array() );
+    $now     = time();
+    $left    = array();
+    foreach ( (array) glob( $folder . '/kept-*.css' ) as $old ) {
+        if ( ! is_string( $old ) || $old === $current ) {
+            continue;
+        }
+        $name = basename( $old );
+        $since = (int) ( $retired[ $name ] ?? $now );
+        if ( $since < $now - EASY_SVG_KEPT_CSS_KEEP ) {
+            wp_delete_file( $old );
+            continue;
+        }
+        $left[ $name ] = $since;
+    }
+    update_option( EASY_SVG_KEPT_CSS_RETIRED_OPTION, $left, false );
+}
+
+// Up to a megabyte inline on every page was too heavy: a file, named by what it holds, is built once and cached by the browser.
+/** @return array{url?: string, css?: string} */
+function easy_svg_kept_icon_stylesheet( $kept ) {
+    if ( ! is_array( $kept ) || array() === $kept ) {
+        return array();
+    }
+    $uploads = function_exists( 'wp_upload_dir' ) ? wp_upload_dir( null, false ) : array();
+    if ( ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) || empty( $uploads['baseurl'] ) ) {
+        $css = easy_svg_kept_icon_css( $kept );
+        return '' === $css ? array() : array( 'css' => $css );
+    }
+    $folder = rtrim( (string) $uploads['basedir'], '/\\' ) . '/' . EASY_SVG_KEPT_CSS_FOLDER;
+    $name   = 'kept-' . substr( md5( serialize( $kept ) . '|' . EASY_SVG_KEPT_CSS_FORMAT . '|' . easy_svg_kept_css_build() ), 0, 16 ) . '.css';
+    $file   = $folder . '/' . $name;
+    $url    = rtrim( (string) $uploads['baseurl'], '/' ) . '/' . EASY_SVG_KEPT_CSS_FOLDER . '/' . $name;
+
+    // An empty file is the answer "nothing to paint", so that is not worked out again on every page either.
+    if ( is_file( $file ) ) {
+        return 0 === (int) filesize( $file ) ? array() : array( 'url' => $url );
+    }
+    $css = easy_svg_kept_icon_css( $kept );
+    if ( ! wp_mkdir_p( $folder ) ) {
+        return '' === $css ? array() : array( 'css' => $css );
+    }
+    // Written aside and renamed, so no request serves half a file; silenced, as the inline fallback still draws.
+    $part    = $file . '.' . uniqid( '', true ) . '.part';
+    $written = @file_put_contents( $part, $css ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents,WordPress.PHP.NoSilencedErrors.Discouraged -- one file in this plugin's own uploads folder, on the front end where WP_Filesystem may ask for credentials.
+    // A short write (a full disk) would be kept for good, and an empty file means "nothing to paint".
+    if ( strlen( $css ) !== $written || ! @rename( $part, $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- as above.
+        if ( is_file( $part ) ) {
+            wp_delete_file( $part );
+        }
+        return '' === $css ? array() : array( 'css' => $css );
+    }
+    easy_svg_retire_kept_files( $folder, $file );
+    return '' === $css ? array() : array( 'url' => $url );
+}
+
 function easy_svg_print_kept_icon_css() {
-    $css = easy_svg_kept_icon_css( get_option( EASY_SVG_KEPT_ICONS_OPTION, array() ) );
-    if ( '' === $css ) {
+    $sheet = easy_svg_kept_icon_stylesheet( get_option( EASY_SVG_KEPT_ICONS_OPTION, array() ) );
+    if ( isset( $sheet['url'] ) ) {
+        wp_enqueue_style( 'easy-svg-kept-icons', $sheet['url'], array(), (string) filemtime( __FILE__ ) );
         return;
     }
-    wp_register_style( 'easy-svg-kept-icons', false, array(), (string) filemtime( __FILE__ ) );
-    wp_enqueue_style( 'easy-svg-kept-icons' );
-    wp_add_inline_style( 'easy-svg-kept-icons', $css );
+    if ( isset( $sheet['css'] ) ) {
+        wp_register_style( 'easy-svg-kept-icons', false, array(), (string) filemtime( __FILE__ ) );
+        wp_enqueue_style( 'easy-svg-kept-icons' );
+        wp_add_inline_style( 'easy-svg-kept-icons', $sheet['css'] );
+    }
 }
 
 // Only when the add-on is not loaded: its own template tags carry the same names.

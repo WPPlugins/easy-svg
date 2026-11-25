@@ -151,6 +151,7 @@ export function toolbarView({
                 </IconButton>
               </Tip>
             ) : null}
+            {callForms(one, ctx.iconBlock).length ? (
             <Menu.Root lazyMount unmountOnExit positioning={MENU_FIXED}>
               <Menu.Trigger asChild>
                 <IconButton {...BAR_BUTTON} aria-label={__('Copy', 'easy-svg')}>
@@ -170,6 +171,7 @@ export function toolbarView({
                 </Menu.Positioner>
               </Portal>
             </Menu.Root>
+            ) : null}
             {one.readonly && !one.canRemove ? null : (
               <Tip label={__('Delete', 'easy-svg')}>
                 <IconButton {...BAR_BUTTON} colorPalette="red" aria-label={__('Delete', 'easy-svg')} disabled={busy} onClick={() => removeIcon(one)}>

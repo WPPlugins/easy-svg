@@ -222,18 +222,22 @@ export function IconTile({
               </Menu.Item>
             ) : null}
           </Menu.ItemGroup>
-          <Menu.Separator />
-          <Menu.ItemGroup>
-            <Menu.ItemGroupLabel fontSize="ui.sm" color="ui.muted">
-              {__('Copy', 'easy-svg')}
-            </Menu.ItemGroupLabel>
-            {forms.map((f) => (
-              <Menu.Item key={f.id} value={`copy:${f.id}`} disabled={!!f.disabled} onSelect={() => onCopy(f.id)}>
-                <CopyGlyph />
-                <CopyFormLabel form={f} />
-              </Menu.Item>
-            ))}
-          </Menu.ItemGroup>
+          {forms.length ? (
+            <>
+              <Menu.Separator />
+              <Menu.ItemGroup>
+                <Menu.ItemGroupLabel fontSize="ui.sm" color="ui.muted">
+                  {__('Copy', 'easy-svg')}
+                </Menu.ItemGroupLabel>
+                {forms.map((f) => (
+                  <Menu.Item key={f.id} value={`copy:${f.id}`} disabled={!!f.disabled} onSelect={() => onCopy(f.id)}>
+                    <CopyGlyph />
+                    <CopyFormLabel form={f} />
+                  </Menu.Item>
+                ))}
+              </Menu.ItemGroup>
+            </>
+          ) : null}
           {onRemove ? (
             <>
               <Menu.Separator />

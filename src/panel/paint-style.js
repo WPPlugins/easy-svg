@@ -7,6 +7,10 @@ const PAINT = new Set([
   'shape-rendering', 'display', 'visibility', 'font-family', 'font-size', 'font-weight', 'font-style',
   'letter-spacing', 'text-anchor', 'dominant-baseline',
 ])
+// A url() that is not a fragment fetches from another host the moment the drawing renders.
+export const pointsAway = (value) =>
+  [...String(value || '').matchAll(/url\s*\(\s*['"]?\s*([^'")\s]*)/gi)].some((m) => !m[1].startsWith('#'))
+
 export const paintStyle = (style) =>
   String(style || '')
     .split(';')
@@ -17,8 +21,7 @@ export const paintStyle = (style) =>
       const value = d.slice(at + 1).trim()
       if (!value || !PAINT.has(prop)) return ''
       if (/[\\<>{}@]|expression\s*\(|javascript:/i.test(value)) return ''
-      const urls = [...value.matchAll(/url\s*\(\s*['"]?\s*([^'")\s]*)/gi)].map((m) => m[1])
-      if (urls.some((u) => !u.startsWith('#'))) return ''
+      if (pointsAway(value)) return ''
       return `${prop}:${value}`
     })
     .filter(Boolean)

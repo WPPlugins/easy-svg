@@ -1,9 +1,9 @@
 <?php
 /*
-Plugin Name:  Easy SVG Support
+Plugin Name:  Easy SVG
 Plugin URI:   https://wordpress.org/plugins/easy-svg/
 Description:  Add SVG support for WordPress.
-Version:      5.0.0
+Version:      5.0.1
 Author:       UnleashWP
 Author URI:   https://www.unleash-wp.com
 Requires PHP: 8.0
@@ -329,7 +329,7 @@ function easy_svg_outdated_sanitizer_message( $class = '\\enshrined\\svgSanitize
 
     return sprintf(
         /* translators: %s: path of the file the older sanitizer was loaded from */
-        __( 'Easy SVG Support: another plugin loads an older SVG check (%s), so SVG uploads are blocked. Update or deactivate that plugin.', 'easy-svg' ),
+        __( 'Easy SVG: another plugin loads an older SVG check (%s), so SVG uploads are blocked. Update or deactivate that plugin.', 'easy-svg' ),
         $source
     );
 }

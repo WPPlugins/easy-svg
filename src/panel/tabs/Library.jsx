@@ -257,7 +257,7 @@ export default function Library({ ctx }) {
     }
   }, [ctx.iconsEnabled])
   const { loadMoreTrash } = useMoreTrash({ api, askTrash, loadTrash, setErr, setTrash, setTrashMore, trash, view })
-  const { setToastHeld } = useToast({ err, moved, setMoved, setStatus, status })
+  useToast({ moved, setMoved, setStatus, status })
   const reloadCollections = useRef(() => {})
   const askedMarkup = useRef(new Set())
   // The link waits for what it names: an add-on registers its collections
@@ -896,7 +896,7 @@ export default function Library({ ctx }) {
     openMove, openTrash, orderSaid, pageItems, pager, pasteDialog, pasteLabel, picked, pickedTiles, progress,
     query, railDrawer, railInline, remember, removeIcon, renameSetDialog, reorderSets, reportBox, ruleRenameDialog,
     searching, selecting, sensors, setActiveDrag, setDragging, setDropOver, setErr, setLanded, setMoved,
-    setPasting, setQuery, setStatus, setToastHeld, setUploadOpen, shown, sidebar, snapTiles, sortIds, sortedById,
+    setPasting, setQuery, setStatus, setUploadOpen, shown, sidebar, snapTiles, sortIds, sortedById,
     status, stickyRef, switchIcons, targets, templatesDialog, tiles, toastTrash, toastUndo, togglePicked,
     toolDrawer, toolbar, trashBody, trashHead, trashOpen, undoMove, uploadOpen, view, working,
   })

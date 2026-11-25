@@ -862,7 +862,7 @@ function easy_svg_panel_library_get( $request ) {
 function easy_svg_panel_add_message( string $state ): string {
 	switch ( $state ) {
 		case 'no_sanitizer':
-			return __( 'The SVG check did not load, so nothing was saved. Reinstall Easy SVG Support.', 'easy-svg' );
+			return __( 'The SVG check did not load, so nothing was saved. Reinstall Easy SVG.', 'easy-svg' );
 		case 'empty':
 			return __( 'That SVG is empty, so there was nothing to store.', 'easy-svg' );
 		case 'not_saved':

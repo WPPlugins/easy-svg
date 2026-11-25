@@ -4,7 +4,7 @@ Tags: svg, svg upload, icons, icon block, sanitize
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 5.0.0
+Stable tag: 5.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -112,6 +112,10 @@ The icon library is off until you switch it on under Easy SVG → Settings, so a
 
 == Frequently Asked Questions ==
 
+= Where do I report security bugs found in this plugin? =
+
+Please report security bugs found in the source code of the Easy SVG plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/2c97b4d3-a5a2-48a4-b4da-b527d4d12e5c). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
 = Is it safe to allow SVG uploads? =
 
 An SVG file can contain code, so allowing uploads without checks is not safe. Easy SVG sanitizes every SVG before it is stored: scripts, event handlers and other unsafe content are removed, and a file that cannot be cleaned is refused. Uploading still requires the same permission as any other media file.
@@ -119,6 +123,16 @@ An SVG file can contain code, so allowing uploads without checks is not safe. Ea
 = Why was my SVG rejected? =
 
 The sanitizer refuses files it cannot read as a valid SVG, for example a file with broken XML or one that is not an SVG at all. Some older Adobe Illustrator exports use custom DTD entities, which are refused as well. Export the file again as a plain SVG, without those entities, and upload it again.
+
+= I use nginx. Are the icon files protected? =
+
+With the icon library on, WordPress keeps a copy of each icon in `wp-content/uploads/easy-svg-icon-files/`. Every file is sanitized, and its name carries a random hash, so nothing links to it. Apache reads the `.htaccess` there and serves none of them. nginx ignores `.htaccess`; add this to your server block if browsers should not reach them either:
+
+    location ~ /easy-svg-icon-files/ {
+        deny all;
+    }
+
+Put it above your other `location ~` blocks: nginx uses the first one that matches, so a rule for static files placed earlier would serve the icons anyway.
 
 = What happens to SVGs already in my media library? =
 
@@ -241,6 +255,17 @@ Easy SVG is built on these open source projects. Thank you.
 
 == Changelog ==
 
+= 5.0.1 (2026-11-25) =
+* Changed: the plugin is called Easy SVG everywhere.
+* Changed: in a set, the icons in use come first.
+* Changed: the library's notice leaves after 3 seconds and stays while the pointer or the keyboard focus is on it. After a delete it could stay on screen for good.
+* Security: an icon on the page and in the preview loads nothing from another server, also through fill, mask, filter or marker.
+* Security: icons whose name could break the copied code get no copy buttons.
+* Performance: icons kept from a switched-off add-on load as one cached file instead of inline CSS on every page.
+* For developers: a `size` that has no effect says why in the debug log (WP_DEBUG).
+* Docs: the FAQ shows how to protect the icon files on nginx.
+* Updated: DOMPurify 3.5.0.
+
 = 5.0.0 (2026-11-25) =
 * New: an icon library for the Icon block (WordPress 7.1 and newer). Upload SVGs, drop them onto the library, paste SVG code or pick them from the media library. Every icon is cleaned on the way in, exactly as an upload is.
 * New: one Easy SVG menu with Icons, Tools and Settings.
@@ -294,6 +319,9 @@ Easy SVG is built on these open source projects. Thank you.
 Older versions: see the "Advanced View" of this plugin on WordPress.org.
 
 == Upgrade Notice ==
+
+= 5.0.1 =
+Icons no longer load anything from other servers, the library notice no longer stays on screen, and icons kept from a switched-off add-on load as one cached file.
 
 = 5.0.0 =
 New icon library for the Icon block, off until you switch it on. Fixes published security advisories in the bundled sanitizer and cleans SVGs from `wp media import`, importers or REST. SVGs with custom DTD entities are refused. SVGs already uploaded are not re-checked.

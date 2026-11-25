@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify'
-import { paintStyle } from './panel/paint-style.js'
+import { paintStyle, pointsAway } from './panel/paint-style.js'
 
 // The browser's second layer under the server's sanitiser, one rule for Free and Pro, so a draft previews the same in both.
 // The svg profile keeps <style>, which restyles the whole admin page, and <image>/<feImage>, which fetch from any host.
@@ -10,8 +10,20 @@ export const PURIFY_SVG = Object.freeze({
 })
 
 // A draft renders before the server sees it, so its style attributes get the server's paint-only rule here too.
+// Presentation attributes and gradient or pattern links reach other hosts the same way, and a provider's icons never pass the server.
 DOMPurify.addHook('uponSanitizeAttribute', (_node, data) => {
-  if (data.attrName !== 'style') return
+  const name = String(data.attrName || '').toLowerCase()
+  if ((name === 'href' || name === 'xlink:href') && !String(data.attrValue || '').trim().startsWith('#')) {
+    data.keepAttr = false
+    return
+  }
+  // A CSS escape such as \75 rl( spells url( where the pattern cannot see it.
+  const value = String(data.attrValue || '')
+  if (name !== 'style' && (pointsAway(value) || (value.includes('\\') && value.includes('(')))) {
+    data.keepAttr = false
+    return
+  }
+  if (name !== 'style') return
   data.attrValue = paintStyle(data.attrValue)
   if (!data.attrValue) data.keepAttr = false
 })

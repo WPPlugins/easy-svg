@@ -609,7 +609,7 @@ function easy_svg_deny_folder( $folder ) {
         return true;
     }
     // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a failed write is reported by the return value and tried again.
-    return false !== @file_put_contents( $folder . '/.htaccess', "# Easy SVG: read by WordPress, never by a browser.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n" );
+    return false !== @file_put_contents( $folder . '/.htaccess', "# Easy SVG: read by WordPress from disk; Apache serves none of these files. On nginx, see the FAQ for a deny rule.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n" );
 }
 
 // The stamp and the rewrite's source are in the name, so a changed icon or an updated rewrite gets a new file; the hash keeps a drawing nobody published unguessable.

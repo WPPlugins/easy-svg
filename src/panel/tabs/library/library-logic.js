@@ -3,15 +3,18 @@
 // An icon's address as a block names it: a set's own ref, or the library's.
 export const refOf = (ic) => ic.ref || `easy-svg/${ic.slug}`
 
+// Icons in use first, the switched-off ones after them; each keeps its order. The library is paged by the server, so as it answered.
+const onFirst = (list) => [...list.filter((ic) => !ic.off), ...list.filter((ic) => ic.off)]
+
 // Icons moved onto a set leave the grid at once; the move's answer brings them back where they belong.
 export function shownIcons({ view, icons, collectionTiles, landed }) {
   if ('library' === view) {
     return icons || []
   }
   if ('all' === view) {
-    return [...(icons || []), ...collectionTiles.filter((ic) => !landed.has(refOf(ic)))]
+    return [...(icons || []), ...onFirst(collectionTiles.filter((ic) => !landed.has(refOf(ic))))]
   }
-  return collectionTiles.filter((ic) => ic.collection === view && !landed.has(refOf(ic)))
+  return onFirst(collectionTiles.filter((ic) => ic.collection === view && !landed.has(refOf(ic))))
 }
 
 // A read-only source keeps its icons, and a set dropped onto itself moves nothing, so neither leaves the grid.

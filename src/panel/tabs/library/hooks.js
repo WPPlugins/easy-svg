@@ -6,7 +6,7 @@ import { missingMarkup, withMarkup } from '../../lazy-markup.js'
 import { latestOnly } from '../../load-guard.js'
 import { appendUnique, binTotal } from '../../trash-bins.js'
 import { detailIcon, pageWindow, shownIcons } from './library-logic.js'
-import { TOAST_MS, STUCK_RANGE, listOf, totalOf, PAGE, PER_PAGE, TRASH_VIEW, TRASH_PAGE, libraryPath } from './helpers.js'
+import { TOAST_MS, TOAST_RECHECK_MS, PANEL_ROOT, STUCK_RANGE, listOf, totalOf, PAGE, PER_PAGE, TRASH_VIEW, TRASH_PAGE, libraryPath } from './helpers.js'
 
 export function useKeyHandler() {
   // Shortcuts never fire while typing in a field or while a dialog is open.
@@ -250,7 +250,7 @@ export function useMoreTrash({ api, askTrash, loadTrash, setErr, setTrash, setTr
   return { loadMoreTrash }
 }
 
-export function useToast({ err, moved, setMoved, setStatus, status }) {
+export function useToast({ moved, setMoved, setStatus, status }) {
   // One toast at a time, the newest: a fresh line replaces the other kind.
   useEffect(() => {
     if (status) {
@@ -262,25 +262,25 @@ export function useToast({ err, moved, setMoved, setStatus, status }) {
       setStatus('')
     }
   }, [moved, setStatus])
-  // Held while the pointer or the focus is on it: an Undo must not leave under a hand reaching for it (WCAG 2.2.1).
-  const [toastHeld, setToastHeld] = useState(false)
-  // A toast that leaves under the pointer fires no pointerleave; the next one must not inherit the hold.
+  // Kept under the pointer or keyboard focus (WCAG 2.2.1); focus a removed tile handed over does not count, it held it for good.
+  // Asked of the page when the time is up: a pointerleave or blur that never came (a drop, a removed button) held it for good.
   useEffect(() => {
-    if (!moved && !status && !err) {
-      setToastHeld(false)
-    }
-  }, [moved, status, err])
-  useEffect(() => {
-    if ((!moved && !status) || toastHeld) {
+    if (!moved && !status) {
       return undefined
     }
-    const t = window.setTimeout(() => {
+    let t
+    const leave = () => {
+      const box = PANEL_ROOT.current?.querySelector('[data-library-toast]')
+      if (box && (box.matches(':hover') || box.querySelector(':focus-visible'))) {
+        t = window.setTimeout(leave, TOAST_RECHECK_MS)
+        return
+      }
       setMoved(null)
       setStatus('')
-    }, TOAST_MS)
+    }
+    t = window.setTimeout(leave, TOAST_MS)
     return () => window.clearTimeout(t)
-  }, [moved, status, toastHeld, setMoved, setStatus])
-  return { setToastHeld }
+  }, [moved, status, setMoved, setStatus])
 }
 
 export function useLibrarySearch({ api, askList, ctx, query, setErr, setSearching, take }) {
