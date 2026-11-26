@@ -4,20 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit5d4d613f670f8ab0376e28856cbc2cbd
+class ComposerStaticInit73f19d4317d05b3c7845c3c073176c16
 {
-    public static $files = array (
-        '2cffec82183ee1cea088009cef9a6fc3' => __DIR__ . '/..' . '/ezyang/htmlpurifier/library/HTMLPurifier.composer.php',
-    );
-
     public static $prefixLengthsPsr4 = array (
         'e' => 
         array (
             'enshrined\\svgSanitize\\' => 22,
-        ),
-        'B' => 
-        array (
-            'Benjaminzekavica\\EasySvg\\' => 25,
         ),
     );
 
@@ -25,20 +17,6 @@ class ComposerStaticInit5d4d613f670f8ab0376e28856cbc2cbd
         'enshrined\\svgSanitize\\' => 
         array (
             0 => __DIR__ . '/..' . '/enshrined/svg-sanitize/src',
-        ),
-        'Benjaminzekavica\\EasySvg\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/easy-svg.php',
-        ),
-    );
-
-    public static $prefixesPsr0 = array (
-        'H' => 
-        array (
-            'HTMLPurifier' => 
-            array (
-                0 => __DIR__ . '/..' . '/ezyang/htmlpurifier/library',
-            ),
         ),
     );
 
@@ -49,10 +27,9 @@ class ComposerStaticInit5d4d613f670f8ab0376e28856cbc2cbd
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit5d4d613f670f8ab0376e28856cbc2cbd::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit5d4d613f670f8ab0376e28856cbc2cbd::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit5d4d613f670f8ab0376e28856cbc2cbd::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit5d4d613f670f8ab0376e28856cbc2cbd::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit73f19d4317d05b3c7845c3c073176c16::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit73f19d4317d05b3c7845c3c073176c16::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit73f19d4317d05b3c7845c3c073176c16::$classMap;
 
         }, null, ClassLoader::class);
     }
