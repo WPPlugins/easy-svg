@@ -4,7 +4,7 @@ Tags: svg, svg upload, icons, icon block, sanitize
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 5.0.1
+Stable tag: 5.0.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -255,6 +255,18 @@ Easy SVG is built on these open source projects. Thank you.
 
 == Changelog ==
 
+= 5.0.2 (2026-11-26) =
+* New: icons in the Icon block can link to a page, a URL or a jump mark such as #prices, with the editor's own link field. The link is named for screen readers and says when it opens a new tab.
+* Changed: when icon sets are installed, the search finds icons in the library and in every set, in place of the All icons entry in the rail.
+* Changed: Font Awesome's licence comment stays in an SVG when it is cleaned, as Font Awesome asks.
+* Changed: colors an SVG sets through CSS classes stay when it is cleaned.
+* Changed: the library stays smooth while icons are dragged, the pager stays in reach above the footer, and a notice leaves after 4 seconds.
+* Changed: deleting from the trash reads Delete permanently. On phones and tablets Collections sits beside Edit.
+* Performance: the library loads the media library and the code editor only when a dialog needs them.
+* Fixed: an SVG whose root tag was very long lost its drawing when cleaned.
+* Fixed: set icons picked while a search was still loading were unpicked.
+* Security reports go through the Patchstack Vulnerability Disclosure Program.
+
 = 5.0.1 (2026-11-25) =
 * Changed: the plugin is called Easy SVG everywhere.
 * Changed: in a set, the icons in use come first.
@@ -319,6 +331,9 @@ Easy SVG is built on these open source projects. Thank you.
 Older versions: see the "Advanced View" of this plugin on WordPress.org.
 
 == Upgrade Notice ==
+
+= 5.0.2 =
+Icons in the Icon block can link, and Font Awesome icons keep their licence comment when cleaned.
 
 = 5.0.1 =
 Icons no longer load anything from other servers, the library notice no longer stays on screen, and icons kept from a switched-off add-on load as one cached file.
